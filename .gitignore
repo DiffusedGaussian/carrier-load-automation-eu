@@ -1,0 +1,32 @@
+# Environment — never commit secrets
+.env
+.env.local
+.env.production
+.deployment-info
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Local data
+*.db
+
+# Docker
+*.log
+Edit init _ FDE - Alessandro Leone.html

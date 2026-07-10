@@ -1,0 +1,23 @@
+# Never bake local config or secrets into the image
+.env
+.env.*
+
+# Local artifacts
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+*.log
+.DS_Store
+
+# VCS / CI / docs not needed at runtime
+.git/
+.github/
+docs/
+tests/
+evals/
+observability/
+docker-compose.yml
+README.md

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alpenland Logistik - Voice Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1e3a5f 0%, #0d1b2a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            max-width: 480px;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            padding: 15px;
+            border-radius: 12px;
+            background: #f8fafc;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #94a3b8;
+        }
+        
+        .status-dot.connected {
+            background: #22c55e;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-dot.connecting {
+            background: #f59e0b;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .status-text {
+            font-weight: 500;
+            color: #475569;
+        }
+        
+        .call-button {
+            width: 100%;
+            padding: 18px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .call-button.start {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: white;
+        }
+        
+        .call-button.start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(34, 197, 94, 0.4);
+        }
+        
+        .call-button.end {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+        
+        .call-button.end:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(239, 68, 68, 0.4);
+        }
+        
+        .call-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        .control-button {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background: white;
+            font-size: 14px;
+            font-weight: 500;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .control-button:hover {
+            border-color: #3b82f6;
+            color: #3b82f6;
+        }
+        
+        .control-button.active {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            color: white;
+        }
+        
+        .log {
+            margin-top: 30px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 20px;
+        }
+        
+        .log h3 {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .log-entries {
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 12px;
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 12px;
+        }
+        
+        .log-entry {
+            padding: 4px 0;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+        }
+        
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+        
+        .log-entry .time {
+            color: #94a3b8;
+            margin-right: 8px;
+        }
+        
+        .log-entry.error {
+            color: #ef4444;
+        }
+        
+        .log-entry.success {
+            color: #22c55e;
+        }
+        
+        .config {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .config label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+        
+        .config input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        
+        .config input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        
+        .note {
+            margin-top: 20px;
+            padding: 12px;
+            background: #fef3c7;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #92400e;
+        }
+    </style>
+    <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚚 Alpenland Logistik</h1>
+            <p>Carrier Load Sales Voice Test</p>
+        </div>
+        
+        <div class="content">
+            <div class="status-indicator">
+                <div class="status-dot" id="statusDot"></div>
+                <span class="status-text" id="statusText">Ready to call</span>
+            </div>
+            
+            <div id="widgetMount" style="display: flex; justify-content: center; padding: 10px 0;"></div>
+
+            <div class="config">
+                <label for="apiUrl">Backend API URL</label>
+                <input type="text" id="apiUrl" value="http://localhost:8000" placeholder="http://localhost:8000">
+            </div>
+
+            <div class="note">
+                <strong>Note:</strong> This widget talks directly to ElevenLabs over WebRTC —
+                the backend is only used to look up the agent ID above and to run the tools
+                (verify_carrier, search_loads, evaluate_offer, call_complete) the agent calls
+                during the conversation. Requires a public agent (auth disabled) — see
+                docs/ELEVENLABS_SETUP.md.
+            </div>
+            
+            <div class="log">
+                <h3>Event Log</h3>
+                <div class="log-entries" id="logEntries">
+                    <div class="log-entry">
+                        <span class="time">--:--:--</span>
+                        Waiting for call...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function log(message, type = '') {
+            const logEntries = document.getElementById('logEntries');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            const time = new Date().toLocaleTimeString();
+            entry.innerHTML = `<span class="time">${time}</span>${message}`;
+            logEntries.insertBefore(entry, logEntries.firstChild);
+        }
+
+        function updateStatus(status, dotClass = '') {
+            document.getElementById('statusText').textContent = status;
+            const dot = document.getElementById('statusDot');
+            dot.className = 'status-dot ' + dotClass;
+        }
+
+        // Mount the real ElevenLabs widget once we know which public agent to use.
+        function mountWidget(agentId) {
+            const mount = document.getElementById('widgetMount');
+            mount.innerHTML = '';
+            const widget = document.createElement('elevenlabs-convai');
+            widget.setAttribute('agent-id', agentId);
+            widget.setAttribute('action-text', 'Call Alpenland Logistik');
+            widget.setAttribute('start-call-text', 'Start Call');
+            mount.appendChild(widget);
+            updateStatus('Widget ready — click to call', 'connected');
+            log('Widget mounted for agent ' + agentId, 'success');
+        }
+
+        async function loadVoiceWidget() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            try {
+                updateStatus('Loading agent config...', 'connecting');
+                const response = await fetch(`${apiUrl}/api/v1/voice/config`);
+                if (!response.ok) {
+                    const error = await response.json().catch(() => ({}));
+                    throw new Error(error.detail || `HTTP ${response.status}`);
+                }
+                const { agent_id } = await response.json();
+                mountWidget(agent_id);
+            } catch (error) {
+                updateStatus('Not configured');
+                log(`Error loading voice widget: ${error.message}`, 'error');
+                log('Set ELEVENLABS__AGENT_ID on the backend and reload.', 'error');
+            }
+        }
+
+        // Check backend health on load
+        async function checkBackend() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            try {
+                const response = await fetch(`${apiUrl}/health`);
+                if (response.ok) {
+                    log('Backend connected', 'success');
+                }
+            } catch (error) {
+                log('Backend not reachable - start the server first', 'error');
+            }
+        }
+
+        // Check on page load
+        setTimeout(async () => {
+            await checkBackend();
+            await loadVoiceWidget();
+        }, 500);
+    </script>
+</body>
+</html>

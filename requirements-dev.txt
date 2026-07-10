@@ -1,0 +1,8 @@
+-r requirements.txt
+
+# Testing
+pytest>=7.4.0
+pytest-asyncio>=0.23.0
+
+# Eval harness (evals/) — LLM-simulated carrier calls
+anthropic>=0.79.0

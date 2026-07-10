@@ -1,0 +1,97 @@
+# Carrier Load Automation - Docker Compose
+# For local development and testing.
+# `docker compose up --build` starts the API plus the full observability
+# stack: Grafana (http://localhost:3000) ← Prometheus (metrics) + Tempo (traces).
+
+services:
+  # ==========================================================================
+  # Main API Service
+  # ==========================================================================
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: carrier-load-api
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=development
+      - API__HOST=0.0.0.0
+      - PORT=8000
+      - API__API_KEY=${API_KEY:-dev-api-key-12345}
+      - API__DATABASE_PATH=/data/calls.db
+      - CARRIER_VERIFICATION__PROVIDER=${CARRIER_VERIFICATION_PROVIDER:-vies}
+      - NEGOTIATION__MAX_NEGOTIATION_ROUNDS=3
+      - NEGOTIATION__MIN_ACCEPTABLE_RATE_PERCENTAGE=0.85
+      - MONITORING__PROMETHEUS_ENABLED=true
+      - MONITORING__OTLP_ENDPOINT=http://tempo:4318
+    volumes:
+      # Mount for hot reload during development
+      - ./api:/app/api
+      - ./core:/app/core
+      - ./services:/app/services
+      - ./config:/app/config
+      # Persistent SQLite database
+      - calls_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    depends_on:
+      - tempo
+
+  # ==========================================================================
+  # Observability stack — Tempo (traces), Prometheus (metrics), Grafana (UI)
+  # ==========================================================================
+  tempo:
+    image: grafana/tempo:2.6.1
+    container_name: carrier-load-tempo
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./observability/tempo.yaml:/etc/tempo.yaml:ro
+      - tempo_data:/var/tempo
+    ports:
+      - "3200:3200"   # Tempo query API (used by Grafana)
+      - "4318:4318"   # OTLP HTTP ingest
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: carrier-load-prometheus
+    command: ["--config.file=/etc/prometheus/prometheus.yml"]
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: carrier-load-grafana
+    environment:
+      # Demo-friendly: no login. Do NOT ship these settings to production.
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_AUTH_DISABLE_LOGIN_FORM=true
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/etc/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+      - tempo
+    restart: unless-stopped
+
+volumes:
+  calls_data:
+  tempo_data:
+  prometheus_data:
+
+networks:
+  default:
+    name: carrier-load-network
